@@ -1,10 +1,16 @@
 import pathlib
 
+import lxml.etree
 import pandas
 import pytest
+import requests
 
-from pubmedpy.efetch import extract_all
-from pubmedpy.esummary import articles_to_dataframe, extract_articles_from_esummaries
+from pubmedpy.efetch import extract_all, extract_publication_date
+from pubmedpy.esummary import (
+    articles_to_dataframe,
+    extract_articles_from_esummaries,
+    parse_esummary_pubdates,
+)
 from pubmedpy.eutilities import download_pubmed_ids, esearch_query
 from pubmedpy.xml import iter_extract_elems, iterparse_xml
 
@@ -44,6 +50,40 @@ def test_esearch_query_too_many_results():
     payload = {"db": "pubmed", "term": "cancer"}
     with pytest.raises(RuntimeError, match="9,999"):
         esearch_query(payload, tqdm=None)
+
+
+def stub_response(monkeypatch, status_code, content):
+    """
+    Answer requests offline, and return the list of parameters they were made with.
+    """
+    calls = []
+
+    def get(url, params):
+        calls.append(dict(params))
+        response = requests.Response()
+        response.status_code = status_code
+        response._content = content
+        return response
+
+    monkeypatch.setattr(requests, "get", get)
+    return calls
+
+
+def test_esearch_query_http_error(monkeypatch):
+    stub_response(monkeypatch, 429, b'{"error":"API rate limit exceeded"}')
+    with pytest.raises(requests.HTTPError, match="429"):
+        esearch_query({"db": "pubmed", "term": "cancer"}, tqdm=None)
+
+
+def test_esearch_query_caps_retmax(monkeypatch):
+    """
+    With 10,000 results, a page size of 10,000 would never request the last one.
+    """
+    content = b"<eSearchResult><Count>10000</Count><IdList/></eSearchResult>"
+    calls = stub_response(monkeypatch, 200, content)
+    payload = {"db": "gene", "term": "cancer"}
+    esearch_query(payload, retmax=10_000, sleep=0, tqdm=None)
+    assert [(x["retstart"], x["retmax"]) for x in calls] == [(0, 9999), (9999, 9999)]
 
 
 def test_download_esummary(tmp_path):
@@ -87,6 +127,27 @@ def test_extract_from_efetch():
         extract_all(x) for x in iter_extract_elems(efetch_path, "PubmedArticle")
     ]
     assert to_tsv(pandas.DataFrame(articles)) == read_expected_tsv("efetch.tsv")
+
+
+def test_parse_esummary_pubdates_missing():
+    docsum = lxml.etree.fromstring(
+        '<DocSum><Id>1</Id><Item Name="EPubDate" Type="Date">2015 Jan 13</Item></DocSum>'
+    )
+    pubdates = parse_esummary_pubdates(docsum)
+    assert {k: str(v) for k, v in pubdates.items()} == {
+        "epub": "2015-01-13",
+        "published": "2015-01-13",
+    }
+
+
+def test_extract_publication_date_without_year():
+    article = lxml.etree.fromstring(
+        "<PubmedArticle><MedlineCitation><Article>"
+        "<ArticleDate><Month>01</Month></ArticleDate>"
+        "<ArticleDate><Year>2016</Year><Month>Apr</Month></ArticleDate>"
+        "</Article></MedlineCitation></PubmedArticle>"
+    )
+    assert extract_publication_date(article) == "2016-04"
 
 
 def test_iterparse_xml():
