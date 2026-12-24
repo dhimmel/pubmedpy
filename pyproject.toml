@@ -49,3 +49,13 @@ docs = ["pdoc3>=0.11.6"]
 [tool.setuptools]
 packages = ["pubmedpy"]
 include-package-data = false
+
+[tool.pytest]
+strict = true
+testpaths = ["pubmedpy/tests"]
+filterwarnings = [
+    "error",
+    # sickle 0.7.0 has a regex that is not a raw string: a DeprecationWarning until Python 3.12
+    'ignore:invalid escape sequence .\\\{:DeprecationWarning',
+    'ignore:"\\\{" is an invalid escape sequence:SyntaxWarning',
+]
