@@ -42,13 +42,22 @@ Documentation = "https://git.dhimmel.com/pubmedpy/"
 
 [dependency-groups]
 dev = [
+    "lxml-stubs>=0.5.1",
+    "pandas-stubs>=2.2.2",
+    "prek>=0.5.12",
     "pytest>=9.2",
+    "ty==1.5.0",
+    "types-requests>=2.31",
+    "types-tqdm>=4.66",
 ]
 docs = ["pdoc3>=0.11.6"]
 
 [tool.setuptools]
 packages = ["pubmedpy"]
 include-package-data = false
+
+[tool.setuptools.package-data]
+pubmedpy = ["py.typed"]
 
 [tool.pytest]
 strict = true
@@ -59,3 +68,67 @@ filterwarnings = [
     'ignore:invalid escape sequence .\\\{:DeprecationWarning',
     'ignore:"\\\{" is an invalid escape sequence:SyntaxWarning',
 ]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "B",  # flake8-bugbear
+    "C",  # flake8-comprehensions
+    "C90",  # mccabe
+    "D202",  # no blank line after a function docstring
+    "D206",  # docstring indented with spaces, not tabs
+    "D207",  # docstring not under-indented
+    "D208",  # docstring not over-indented
+    "D209",  # closing quotes of a multi-line docstring on their own line
+    "D210",  # no whitespace surrounding docstring text
+    "D213",  # summary of a multi-line docstring starts on the second line
+    "D300",  # triple double quotes for docstrings
+    "D301",  # raw docstrings when they contain backslashes
+    "D403",  # docstring first word capitalized
+    "D419",  # no empty docstrings
+    "DTZ",  # timezone-aware datetimes
+    "E",  # pycodestyle errors
+    "EXE",  # shebangs and executable bits
+    "F",  # pyflakes
+    "FURB",  # refurbish and modernize
+    "I",  # isort
+    "ISC",  # implicit string concatenation
+    "PERF401",  # list comprehensions over append loops
+    "PGH",  # pygrep hooks: no blanket type ignores or noqa
+    "PIE",  # unnecessary statements
+    "PLC0415",  # imports at module top level
+    "PLE",  # pylint errors
+    "PLR0402",  # from imports over aliased submodule imports
+    "PLW",  # pylint warnings
+    "PT",  # flake8-pytest-style
+    "PTH",  # pathlib over os.path
+    "RET",  # return statements
+    "RSE",  # raise without unnecessary parentheses
+    "RUF",  # ruff
+    "SIM",  # simplify
+    "TID",  # tidy imports
+    "UP",  # pyupgrade
+    "W",  # pycode warnings
+    "YTT",  # sys.version comparisons
+]
+ignore = [
+    "E501",  # line too long
+]
+
+[tool.ty.terminal]
+error-on-warning = true
+
+# Opt-in rules that are off by default.
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+disjoint-cast = "error"
+division-by-zero = "error"
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-missing-attribute = "error"
+possibly-missing-import = "error"
+possibly-unresolved-reference = "error"
+unsupported-dynamic-base = "error"

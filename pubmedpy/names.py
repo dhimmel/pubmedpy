@@ -3,7 +3,7 @@ import string
 import pandas
 
 
-def simplify_fore_name(name, lower=False):
+def simplify_fore_name(name: str | float | None, lower: bool = False) -> str | None:
     """
     # Convert period to space
     # Split on whitespace
@@ -15,21 +15,17 @@ def simplify_fore_name(name, lower=False):
     if pandas.isna(name):
         return None
     assert isinstance(name, str)
-    name_ = name.replace(".", " ")
-    words = name_.split()
-    for word in words:
-        word = word.strip(string.punctuation)
+    for part in name.replace(".", " ").split():
+        word = part.strip(string.punctuation)
         if len(word) <= 1:
             continue
         if word.upper() == word and len(word) <= 3:
             continue
-        if lower:
-            word = word.lower()
-        return word
+        return word.lower() if lower else word
     return None
 
 
-def simplify_last_name(name, lower=False):
+def simplify_last_name(name: str | float | None, lower: bool = False) -> str | None:
     """
     Strip punctuation and whitespace (on termini)
     """

@@ -2,7 +2,7 @@ import importlib
 import mimetypes
 import os
 import zipfile
-from collections.abc import Iterable
+from collections.abc import Iterator
 
 from lxml import etree
 
@@ -15,7 +15,7 @@ _encoding_to_module = {
 }
 
 
-def iterparse_xml(path: PathType) -> Iterable[etree._Element]:
+def iterparse_xml(path: PathType) -> Iterator[etree._Element]:
     """
     First yield the ElementTree root, then yield elements from an XML file.
     """
@@ -35,7 +35,7 @@ def iterparse_xml(path: PathType) -> Iterable[etree._Element]:
         yield from (elem for event, elem in context if event == "end")
 
 
-def iter_extract_elems(path: PathType, tag: str) -> Iterable[etree._Element]:
+def iter_extract_elems(path: PathType, tag: str) -> Iterator[etree._Element]:
     """
     Return elements of the specified tag from XML produced by pubmedpy.eutilities.download_pubmed_ids.
     For memory-efficiency, the XML element tree root is cleared after before yielding the next element.
@@ -51,7 +51,7 @@ def iter_extract_elems(path: PathType, tag: str) -> Iterable[etree._Element]:
     root.clear()
 
 
-def yield_etrees_from_zip(path: PathType) -> Iterable[tuple[str, etree.ElementTree]]:
+def yield_etrees_from_zip(path: PathType) -> Iterator[tuple[str, etree._ElementTree]]:
     """
     Read members of a zip file with an `.xml` extension.
     """
