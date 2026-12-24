@@ -1,10 +1,10 @@
-import time
 import collections
 import logging
+import time
 from typing import IO
 
-import requests
 import lxml.etree
+import requests
 import tqdm
 
 
@@ -27,7 +27,7 @@ def esearch_query(
     payload["rettype"] = "xml"
     payload["retmax"] = retmax
     payload["retstart"] = 0
-    ids = list()
+    ids = []
     count = 1
     progress_bar = None
     while payload["retstart"] < count:

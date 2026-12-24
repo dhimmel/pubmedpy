@@ -1,5 +1,4 @@
 import collections
-import typing
 
 import lxml.etree
 
@@ -24,7 +23,7 @@ def extract_identifiers(elem: lxml.etree._Element) -> dict:
     """
     Exctract a dictionary of identifiers from a <PubmedArticle> XML element
     """
-    identifiers = dict()
+    identifiers = {}
     renamer = {
         "pubmed": "pmid",
         "pmc": "pmcid",
@@ -40,7 +39,7 @@ def extract_identifiers(elem: lxml.etree._Element) -> dict:
     return identifiers
 
 
-def extract_publication_date(elem: lxml.etree._Element) -> typing.Optional[str]:
+def extract_publication_date(elem: lxml.etree._Element) -> str | None:
     """
     Select the publication date from a <PubmedArticle> XML element
     """
@@ -49,10 +48,9 @@ def extract_publication_date(elem: lxml.etree._Element) -> typing.Optional[str]:
         for x in elem.findall("MedlineCitation/Article/ArticleDate")
     ]
     if dates:
-        return sorted(dates)[0]
-    else:
-        pubdate = elem.find("MedlineCitation/Article/Journal/JournalIssue/PubDate")
-        return _date_elem_to_str(pubdate)
+        return min(dates)
+    pubdate = elem.find("MedlineCitation/Article/Journal/JournalIssue/PubDate")
+    return _date_elem_to_str(pubdate)
 
 
 _month_abbrev_to_int = {
@@ -71,7 +69,7 @@ _month_abbrev_to_int = {
 }
 
 
-def _date_elem_to_str(elem: lxml.etree._Element) -> typing.Optional[str]:
+def _date_elem_to_str(elem: lxml.etree._Element) -> str | None:
     """
     Convert an XML date object to a string like '2002', '2002-01', or '2002-01-05'.
     """
@@ -100,7 +98,7 @@ def extract_authors(elem: lxml.etree._Element) -> list:
     """
     Exctract a list of authors from a <PubmedArticle> XML element
     """
-    authors = list()
+    authors = []
     author_elems = elem.findall("MedlineCitation/Article/AuthorList/Author")
     for author_elem in author_elems:
         authors.append(

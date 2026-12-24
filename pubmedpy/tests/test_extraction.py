@@ -3,10 +3,10 @@ import pathlib
 import pandas
 import pytest
 
-from ..efetch import extract_all
-from ..esummary import articles_to_dataframe, extract_articles_from_esummaries
-from ..eutilities import download_pubmed_ids, esearch_query
-from ..xml import iter_extract_elems, iterparse_xml
+from pubmedpy.efetch import extract_all
+from pubmedpy.esummary import articles_to_dataframe, extract_articles_from_esummaries
+from pubmedpy.eutilities import download_pubmed_ids, esearch_query
+from pubmedpy.xml import iter_extract_elems, iterparse_xml
 
 data_dir = pathlib.Path(__file__).parent.joinpath("data")
 esummary_path = data_dir.joinpath("esummary.xml")

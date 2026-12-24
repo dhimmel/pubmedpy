@@ -6,14 +6,13 @@ import locale
 import logging
 import re
 import threading
-from typing import List, Optional
 
+import lxml.etree
 import pandas
 import tqdm
-import lxml.etree
 
-from .xml import iter_extract_elems
 from .utils import PathType
+from .xml import iter_extract_elems
 
 locale_lock = threading.Lock()
 
@@ -57,10 +56,10 @@ def parse_pubdate_text(text: str) -> datetime.date:
 
 def parse_esummary_history(docsum: lxml.etree._Element) -> dict:
     """
-    docsum is an xml Element.
+    Docsum is an xml Element.
     """
     # Extract all historical dates
-    date_pairs = list()
+    date_pairs = []
     seen = set()
     for item in docsum.findall("Item[@Name='History']/Item[@Type='Date']"):
         name = item.get("Name")
@@ -68,7 +67,7 @@ def parse_esummary_history(docsum: lxml.etree._Element) -> dict:
             date_ = parse_date_text(item.text)
         except ValueError as e:
             id_ = int(docsum.findtext("Id"))
-            msg = f"article {id_}; name: {name}; " f"date: {item.text}; error: {e}"
+            msg = f"article {id_}; name: {name}; date: {item.text}; error: {e}"
             logging.warning(msg)
             continue
 
@@ -97,7 +96,7 @@ def parse_esummary_pubdates(docsum: lxml.etree._Element) -> dict:
             pubdates[key] = parse_pubdate_text(text)
         except ValueError as e:
             id_ = int(docsum.findtext("Id"))
-            msg = f"article {id_}; name: {key}; " f"date: {text}; error: {e}"
+            msg = f"article {id_}; name: {key}; date: {text}; error: {e}"
             logging.info(msg)
             continue
     dates = set(pubdates.values())
@@ -142,8 +141,8 @@ def parse_esummary(elem: lxml.etree._Element) -> dict:
 
 
 def extract_articles_from_esummaries(
-    path: PathType, n_articles: Optional[int] = None, tqdm=tqdm.tqdm
-) -> List[dict]:
+    path: PathType, n_articles: int | None = None, tqdm=tqdm.tqdm
+) -> list[dict]:
     """
     Extract a list of articles (dictionaries with date information) from a
     an eSummaryResult XML file. Specify `n_articles` to enable a progress bar.
@@ -151,7 +150,7 @@ def extract_articles_from_esummaries(
     if n_articles is not None:
         progress_bar = tqdm(total=n_articles, unit="articles")
 
-    articles = list()
+    articles = []
     for elem in iter_extract_elems(path, tag="DocSum"):
         article = parse_esummary(elem)
         articles.append(article)
@@ -163,7 +162,7 @@ def extract_articles_from_esummaries(
     return articles
 
 
-def articles_to_dataframe(articles: List[dict]) -> pandas.DataFrame:
+def articles_to_dataframe(articles: list[dict]) -> pandas.DataFrame:
     """
     Convert a list of articles created by `extract_articles_from_esummaries`
     into a pandas.DataFrame.
@@ -182,5 +181,4 @@ def articles_to_dataframe(articles: List[dict]) -> pandas.DataFrame:
         "title",
         "pmc_cited_by_count",
     ]
-    article_df = article_df[columns]
-    return article_df
+    return article_df[columns]
