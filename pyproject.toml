@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools_scm]
+# including this section enables version inference
+
+[project]
+name = "pubmedpy"
+authors = [{name = "Daniel Himmelstein", email = "daniel.himmelstein@gmail.com"}]
+license = "BlueOak-1.0.0"
+license-files = ["license.md"]
+description = "Utilities for interacting with NCBI EUtilities relating to PubMed"
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+keywords = ["pubmed", "eutilities", "bibliometrics"]
+requires-python = ">=3.11"
+dependencies = [
+    "lxml>=4.9.3",
+    "pandas>=2.2.2",
+    "requests>=2.31",
+    "sickle>=0.7.0",
+    "tqdm>=4.66",
+]
+dynamic = ["version"]
+
+[project.readme]
+file = "readme.md"
+content-type = "text/markdown; charset=UTF-8"
+
+[project.urls]
+Homepage = "https://github.com/dhimmel/pubmedpy"
+Source = "https://github.com/dhimmel/pubmedpy"
+Tracker = "https://github.com/dhimmel/pubmedpy/issues"
+Documentation = "https://git.dhimmel.com/pubmedpy/"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+]
+docs = ["pdoc3>=0.11.6"]
+
+[tool.setuptools]
+packages = ["pubmedpy"]
+include-package-data = false
