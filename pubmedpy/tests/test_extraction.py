@@ -1,10 +1,11 @@
 import pathlib
 
 import pandas
+import pytest
 
 from ..efetch import extract_all
 from ..esummary import articles_to_dataframe, extract_articles_from_esummaries
-from ..eutilities import download_pubmed_ids
+from ..eutilities import download_pubmed_ids, esearch_query
 from ..xml import iter_extract_elems, iterparse_xml
 
 data_dir = pathlib.Path(__file__).parent.joinpath("data")
@@ -29,6 +30,22 @@ def to_tsv(df):
     return df.to_csv(index=False, sep="\t", lineterminator="\n")
 
 
+def test_esearch_query():
+    payload = {"db": "pubmed", "term": " OR ".join(f"{x}[uid]" for x in pubmed_ids)}
+    # retmax below the number of results to test pagination
+    ids = esearch_query(payload, retmax=4)
+    assert sorted(ids) == sorted(pubmed_ids)
+
+
+def test_esearch_query_too_many_results():
+    """
+    NCBI only returns the first 9,999 results of a PubMed query.
+    """
+    payload = {"db": "pubmed", "term": "cancer"}
+    with pytest.raises(RuntimeError, match="9,999"):
+        esearch_query(payload, tqdm=None)
+
+
 def test_download_esummary(tmp_path):
     path = tmp_path.joinpath("esummary.xml")
     with path.open("w", encoding="utf-8") as write_file:
@@ -49,6 +66,14 @@ def test_download_efetch(tmp_path):
     assert [x["pmid"] for x in articles] == pubmed_ids
     assert articles[0]["publication_date"] == "2016-04"
     assert articles[0]["authors"][0]["last_name"] == "Greene"
+
+
+def test_download_pubmed_ids_empty(tmp_path):
+    with (
+        tmp_path.joinpath("empty.xml").open("w") as write_file,
+        pytest.raises(ValueError, match="ids is empty"),
+    ):
+        download_pubmed_ids([], write_file)
 
 
 def test_extract_from_esummary():
