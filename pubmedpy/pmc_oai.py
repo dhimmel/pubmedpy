@@ -1,6 +1,6 @@
 """
 Functions for querying the PubMed Central OAI-PMH service (PMC-OAI).
-More information is available at https://www.ncbi.nlm.nih.gov/pmc/tools/oai/
+More information is available at https://pmc.ncbi.nlm.nih.gov/tools/oai/
 """
 
 import functools
@@ -8,7 +8,7 @@ import logging
 import zipfile
 
 # URL to the OAI endpoint for PMC
-endpoint = "https://www.ncbi.nlm.nih.gov/pmc/oai/oai.cgi"
+endpoint = "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/"
 
 # Namespaces abbreviations for parsing PMC-OAI XML
 namespaces = {
@@ -60,6 +60,7 @@ def download_frontmatter_set(oai_set, path, tqdm=None, n_records=None):
         article = record.xml.find("oai:metadata/{*}article", namespaces=namespaces)
         if article is None:
             logging.warning(f"failure to extract <article> from\n{record.raw}")
+            continue
         pmcid = article.findtext(
             "{*}front/{*}article-meta/{*}article-id[@pub-id-type='pmcid']"
         )

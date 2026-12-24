@@ -1,10 +1,17 @@
 import pathlib
+import types
 
 from lxml import etree
 import requests
 import pytest
 
-from ..pmc_oai import get_sets_for_pmcid, extract_authors_from_article
+from .. import pmc_oai
+from ..pmc_oai import (
+    download_frontmatter_set,
+    extract_authors_from_article,
+    get_sets_for_pmcid,
+)
+from ..xml import yield_etrees_from_zip
 
 
 directory = pathlib.Path(__file__).parent
@@ -16,6 +23,25 @@ def test_get_sets_for_pmcid():
     assert "pmc-open" in set_specs
 
 
+def test_download_frontmatter_set(tmp_path, monkeypatch, caplog):
+    """
+    Records without an article are logged and skipped.
+    Real sets are too large to download in a test, so list two records only.
+    """
+    record = pmc_oai.get_sickle().GetRecord(
+        identifier="oai:pubmedcentral.nih.gov:2092437", metadataPrefix="pmc_fm"
+    )
+    empty = types.SimpleNamespace(xml=etree.fromstring("<record/>"), raw="<record/>")
+    harvester = types.SimpleNamespace(ListRecords=lambda **kwargs: [empty, record])
+    monkeypatch.setattr(pmc_oai, "get_sickle", lambda: harvester)
+    path = tmp_path.joinpath("bmcbioi.zip")
+    download_frontmatter_set("bmcbioi", path)
+    assert "failure to extract <article>" in caplog.text
+    ((name, tree),) = yield_etrees_from_zip(path)
+    assert name == "PMC2092437.xml"
+    assert len(extract_authors_from_article(tree.getroot())) > 0
+
+
 def get_frontmatter_etree(pmcid):
     frontmatter_dir = directory.joinpath("data", "pmc-frontmatter")
     text = frontmatter_dir.joinpath(f"{pmcid}.xml").read_text(encoding="utf-8-sig")
@@ -23,7 +49,7 @@ def get_frontmatter_etree(pmcid):
 
 
 def get_frontmatter_etree_via_api(pmcid):
-    url = f"https://www.ncbi.nlm.nih.gov/pmc/oai/oai.cgi?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:{pmcid[3:]}&metadataPrefix=pmc_fm"
+    url = f"https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:{pmcid[3:]}&metadataPrefix=pmc_fm"
     response = requests.get(url)
     tree = etree.fromstring(response.content)
     article = tree.find("{*}GetRecord/{*}record/{*}metadata/{*}article")
@@ -227,18 +253,17 @@ pcmid_to_authors["PMC5870622"] = [
 def test_extract_authors_from_article(pmcid, expected):
     """
     NOTE: PMC2373917 is an example of where affiliations are encoded in a non-semantic way.
-    https://www.ncbi.nlm.nih.gov/pmc/oai/oai.cgi?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:2373917&metadataPrefix=pmc_fm
+    https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:2373917&metadataPrefix=pmc_fm
     """
     article = get_frontmatter_etree(pmcid)
     authors = extract_authors_from_article(article)
-    print(authors)
     assert authors == expected
 
 
 def test_extract_authors_from_article_PMC3003546():
     """
     aff is a child of contrib-group rather than article-meta for PMC3003546
-    https://www.ncbi.nlm.nih.gov/pmc/oai/oai.cgi?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:3003546&metadataPrefix=pmc_fm
+    https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:3003546&metadataPrefix=pmc_fm
     """
     pmcid = "PMC3003546"
     article = get_frontmatter_etree_via_api(pmcid)
@@ -249,7 +274,7 @@ def test_extract_authors_from_article_PMC3003546():
 def test_extract_authors_from_article_PMC4372613():
     """
     Affiliation name is under <aff><addr-line> for PMC4372613.
-    https://www.ncbi.nlm.nih.gov/pmc/oai/oai.cgi?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:4372613&metadataPrefix=pmc_fm
+    https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:4372613&metadataPrefix=pmc_fm
     """
     pmcid = "PMC4372613"
     article = get_frontmatter_etree_via_api(pmcid)
