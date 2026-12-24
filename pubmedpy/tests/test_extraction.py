@@ -1,10 +1,15 @@
-import os
+import pathlib
 
-from ..eutilities import download_pubmed_ids
 import pandas
 
+from ..efetch import extract_all
+from ..esummary import articles_to_dataframe, extract_articles_from_esummaries
+from ..eutilities import download_pubmed_ids
+from ..xml import iter_extract_elems, iterparse_xml
 
-directory = os.path.dirname(os.path.abspath(__file__))
+data_dir = pathlib.Path(__file__).parent.joinpath("data")
+esummary_path = data_dir.joinpath("esummary.xml")
+efetch_path = data_dir.joinpath("efetch.xml")
 
 pubmed_ids = [
     "27094199",  # Circ Cardiovasc Genet
@@ -15,52 +20,51 @@ pubmed_ids = [
     "20081222",  # Bioinformatics
 ]
 
-esummary_path = os.path.join(directory, "data", "esummary.xml")
-efetch_path = os.path.join(directory, "data", "efetch.xml")
+
+def read_expected_tsv(name):
+    return data_dir.joinpath(name).read_text(encoding="utf-8")
 
 
-def test_esummary():
-    """
-    Run to recreate data/esummary.xml
-    """
-    with open(esummary_path, "wt") as write_file:
+def to_tsv(df):
+    return df.to_csv(index=False, sep="\t", lineterminator="\n")
+
+
+def test_download_esummary(tmp_path):
+    path = tmp_path.joinpath("esummary.xml")
+    with path.open("w", encoding="utf-8") as write_file:
         download_pubmed_ids(pubmed_ids, write_file, endpoint="esummary")
+    articles = extract_articles_from_esummaries(path)
+    assert [str(x["pubmed_id"]) for x in articles] == pubmed_ids
+    # citation counts and publication types change over time, but dates and DOIs should not
+    by_id = {x["pubmed_id"]: x for x in articles}
+    assert by_id[21736753]["doi"] == "10.1186/1756-0381-4-21"
+    assert str(by_id[21736753]["published"]) == "2011-07-07"
 
 
-def test_efetch():
-    """
-    Run to recreate data/esummary.xml
-    """
-    with open(efetch_path, "wt") as write_file:
+def test_download_efetch(tmp_path):
+    path = tmp_path.joinpath("efetch.xml")
+    with path.open("w", encoding="utf-8") as write_file:
         download_pubmed_ids(pubmed_ids, write_file, endpoint="efetch")
+    articles = [extract_all(x) for x in iter_extract_elems(path, "PubmedArticle")]
+    assert [x["pmid"] for x in articles] == pubmed_ids
+    assert articles[0]["publication_date"] == "2016-04"
+    assert articles[0]["authors"][0]["last_name"] == "Greene"
 
 
 def test_extract_from_esummary():
-    from ..esummary import (
-        articles_to_dataframe,
-        extract_articles_from_esummaries,
-    )
-
-    n_articles = len(pubmed_ids)
-    articles = extract_articles_from_esummaries(esummary_path, n_articles)
-    assert len(articles) == n_articles
-    article_df = articles_to_dataframe(articles)
-    path = os.path.join(directory, "data", "esummary.tsv")
-    article_df.to_csv(path, index=False, sep="\t")
+    articles = extract_articles_from_esummaries(esummary_path, len(pubmed_ids))
+    assert len(articles) == len(pubmed_ids)
+    assert to_tsv(articles_to_dataframe(articles)) == read_expected_tsv("esummary.tsv")
 
 
 def test_extract_from_efetch():
-    from ..xml import iter_extract_elems
-    from ..efetch import extract_all
-
-    articles = list(iter_extract_elems(efetch_path, "PubmedArticle"))
-    assert len(articles) > 0
-    article_df = pandas.DataFrame(list(map(extract_all, articles)))
-    path = os.path.join(directory, "data", "efetch.tsv")
-    article_df.to_csv(path, index=False, sep="\t")
+    articles = [
+        extract_all(x) for x in iter_extract_elems(efetch_path, "PubmedArticle")
+    ]
+    assert to_tsv(pandas.DataFrame(articles)) == read_expected_tsv("efetch.tsv")
 
 
 def test_iterparse_xml():
-    from ..xml import iterparse_xml
-
-    ret = iterparse_xml(esummary_path)
+    elems = iterparse_xml(esummary_path)
+    assert next(elems).tag == "eSummaryResult"
+    assert sum(elem.tag == "DocSum" for elem in elems) == len(pubmed_ids)
