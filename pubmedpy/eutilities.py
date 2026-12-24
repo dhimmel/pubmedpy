@@ -14,9 +14,15 @@ def esearch_query(
     """
     Return identifiers using the ESearch E-utility.
 
-    Set `tqdm=tqdm.notebook` to use the tqdm notebook interface.
+    Set `tqdm=tqdm.notebook.tqdm` to use the tqdm notebook interface.
     Set `tqdm=None` to disable the progress bar.
+
+    NCBI only returns the first 9,999 results for PubMed and PMC queries.
+    A `RuntimeError` is raised when a query matches more than that.
+    Split such queries into smaller ones, for example by publication date.
     """
+    # NCBI silently caps retmax at 9,999 for PubMed, so a larger page could skip results
+    retmax = min(retmax, 9999)
     url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
     payload["rettype"] = "xml"
     payload["retmax"] = retmax
@@ -26,8 +32,12 @@ def esearch_query(
     progress_bar = None
     while payload["retstart"] < count:
         response = requests.get(url, params=payload)
+        response.raise_for_status()
         tree = lxml.etree.fromstring(response.content)
-        count = int(tree.findtext("Count"))
+        count_text = tree.findtext("Count")
+        if count_text is None:
+            raise RuntimeError(f"ESearch query failed: {tree.findtext('ERROR')}")
+        count = int(count_text)
         if tqdm and not progress_bar:
             progress_bar = tqdm(total=count, unit="ids")
         add_ids = [id_.text for id_ in tree.findall("IdList/Id")]
@@ -55,13 +65,15 @@ def download_pubmed_ids(
     Submit an ESummary or EFetch query for PubMed records and write results as xml
     to write_file.
 
-    Set `tqdm=tqdm.notebook` to use the tqdm notebook interface.
+    Set `tqdm=tqdm.notebook.tqdm` to use the tqdm notebook interface.
     """
     # Base URL for PubMed's esummary eutlity
     url = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/{endpoint}.fcgi"
 
     # Set up progress stats
     n_total = len(ids)
+    if n_total == 0:
+        raise ValueError("ids is empty")
     successive_errors = 0
     progress_bar = tqdm(total=n_total, unit="articles")
     initialize_xml = True
