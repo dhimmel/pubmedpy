@@ -1,13 +1,14 @@
 import collections
+from typing import Any
 
 import lxml.etree
 
 
-def extract_all(elem: lxml.etree._Element) -> dict:
+def extract_all(elem: lxml.etree._Element) -> dict[str, Any]:
     """
     Extract a dictionary of all supported fields from a <PubmedArticle> XML element
     """
-    result = collections.OrderedDict()
+    result: dict[str, Any] = collections.OrderedDict()
     result.update(extract_identifiers(elem))
     result["journal"] = elem.findtext("MedlineCitation/MedlineJournalInfo/MedlineTA")
     result["journal_nlm_id"] = elem.findtext(
@@ -19,11 +20,11 @@ def extract_all(elem: lxml.etree._Element) -> dict:
     return result
 
 
-def extract_identifiers(elem: lxml.etree._Element) -> dict:
+def extract_identifiers(elem: lxml.etree._Element) -> dict[str, str | None]:
     """
     Exctract a dictionary of identifiers from a <PubmedArticle> XML element
     """
-    identifiers = {}
+    identifiers: dict[str, str | None] = {}
     renamer = {
         "pubmed": "pmid",
         "pmc": "pmcid",
@@ -33,9 +34,9 @@ def extract_identifiers(elem: lxml.etree._Element) -> dict:
         identifiers[id_type_name] = elem.findtext(
             f"PubmedData/ArticleIdList/ArticleId[@IdType={id_type!r}]"
         )
-    if identifiers["doi"]:
+    if doi := identifiers["doi"]:
         # convert DOIs to all lowercase for standardization
-        identifiers["doi"] = identifiers["doi"].lower()
+        identifiers["doi"] = doi.lower()
     return identifiers
 
 
@@ -44,8 +45,9 @@ def extract_publication_date(elem: lxml.etree._Element) -> str | None:
     Select the publication date from a <PubmedArticle> XML element
     """
     dates = [
-        _date_elem_to_str(x)
+        date
         for x in elem.findall("MedlineCitation/Article/ArticleDate")
+        if (date := _date_elem_to_str(x)) is not None
     ]
     if dates:
         return min(dates)
@@ -69,45 +71,43 @@ _month_abbrev_to_int = {
 }
 
 
-def _date_elem_to_str(elem: lxml.etree._Element) -> str | None:
+def _int_or_none(text: str | None) -> int | None:
+    try:
+        return int(text) if text else None
+    except ValueError:
+        return None
+
+
+def _date_elem_to_str(elem: lxml.etree._Element | None) -> str | None:
     """
     Convert an XML date object to a string like '2002', '2002-01', or '2002-01-05'.
     """
     if elem is None:
         return None
-    year = elem.findtext("Year")
-    try:
-        year = int(year)
-    except (ValueError, TypeError):
+    year = _int_or_none(elem.findtext("Year"))
+    if year is None:
         return None
-    month = elem.findtext("Month")
-    month = _month_abbrev_to_int.get(month, month)
-    try:
-        month = int(month)
-    except (ValueError, TypeError):
+    month_text = elem.findtext("Month")
+    month = _month_abbrev_to_int.get(month_text or "") or _int_or_none(month_text)
+    if month is None:
         return f"{year:04d}"
-    day = elem.findtext("Day")
-    try:
-        day = int(day)
-    except (ValueError, TypeError):
+    day = _int_or_none(elem.findtext("Day"))
+    if day is None:
         return f"{year:04d}-{month:02d}"
     return f"{year:04d}-{month:02d}-{day:02d}"
 
 
-def extract_authors(elem: lxml.etree._Element) -> list:
+def extract_authors(elem: lxml.etree._Element) -> list[dict[str, Any]]:
     """
     Exctract a list of authors from a <PubmedArticle> XML element
     """
-    authors = []
-    author_elems = elem.findall("MedlineCitation/Article/AuthorList/Author")
-    for author_elem in author_elems:
-        authors.append(
-            {
-                "fore_name": author_elem.findtext("ForeName"),
-                "last_name": author_elem.findtext("LastName"),
-                "affiliations": [
-                    x.text for x in author_elem.findall("AffiliationInfo/Affiliation")
-                ],
-            }
-        )
-    return authors
+    return [
+        {
+            "fore_name": author_elem.findtext("ForeName"),
+            "last_name": author_elem.findtext("LastName"),
+            "affiliations": [
+                x.text for x in author_elem.findall("AffiliationInfo/Affiliation")
+            ],
+        }
+        for author_elem in elem.findall("MedlineCitation/Article/AuthorList/Author")
+    ]

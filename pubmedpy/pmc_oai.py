@@ -6,6 +6,12 @@ More information is available at https://pmc.ncbi.nlm.nih.gov/tools/oai/
 import functools
 import logging
 import zipfile
+from typing import Any
+
+import lxml.etree
+import sickle
+
+from .utils import PathType, TqdmType
 
 # URL to the OAI endpoint for PMC
 endpoint = "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/"
@@ -19,16 +25,14 @@ namespaces = {
 
 
 @functools.lru_cache
-def get_sickle():
+def get_sickle() -> sickle.Sickle:
     """
     Return a sickle OAI harvester for PMC
     """
-    import sickle
-
     return sickle.Sickle(endpoint=endpoint)
 
 
-def get_sets_for_pmcid(pmcid):
+def get_sets_for_pmcid(pmcid: str | int) -> list[str]:
     """
     Return the OAI sets specified to include the provided PMC identifier.
     """
@@ -42,13 +46,16 @@ def get_sets_for_pmcid(pmcid):
     return record.header.setSpecs
 
 
-def download_frontmatter_set(oai_set, path, tqdm=None, n_records=None):
+def download_frontmatter_set(
+    oai_set: str,
+    path: PathType,
+    tqdm: TqdmType | None = None,
+    n_records: int | None = None,
+) -> None:
     """
     Download an OAI set to a zipped file specified by path. Each file in the zip archive contains
     frontmatter XML for a single article from the set.
     """
-    import lxml.etree
-
     sickler = get_sickle()
     zip_file = zipfile.ZipFile(path, mode="w", compression=zipfile.ZIP_LZMA)
     records = sickler.ListRecords(
@@ -69,23 +76,23 @@ def download_frontmatter_set(oai_set, path, tqdm=None, n_records=None):
     zip_file.close()
 
 
-def _contrib_elem_is_corresp(contrib_elem):
+def _contrib_elem_is_corresp(contrib_elem: lxml.etree._Element) -> bool:
     if contrib_elem.find("{*}xref[@ref-type='corresp']") is not None:
         return True
     return contrib_elem.get("corresp", "no") == "yes"
 
 
-def _get_id_to_affiliation(article) -> dict:
+def _get_id_to_affiliation(article: lxml.etree._Element) -> dict[str | None, str]:
     aff_elems = article.findall("{*}front/{*}article-meta//{*}aff")
     id_to_affiliation = {}
     for elem in aff_elems:
-        affiliation = " ".join(elem.itertext())
+        affiliation = " ".join(str(x) for x in elem.itertext())
         affiliation = " ".join(affiliation.split())  # standardize whitespace
         id_to_affiliation[elem.get("id")] = affiliation
     return id_to_affiliation
 
 
-def extract_authors_from_article(article):
+def extract_authors_from_article(article: lxml.etree._Element) -> list[dict[str, Any]]:
     """
     Extract author information from frontmatter XML into a list of dictionaries.
     """
@@ -118,7 +125,7 @@ def extract_authors_from_article(article):
     return authors
 
 
-def _strip_str(value):
+def _strip_str(value: str | None) -> str | None:
     """Strip whitespace if value is a string."""
     if isinstance(value, str):
         value = value.strip()

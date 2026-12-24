@@ -6,19 +6,21 @@ import locale
 import logging
 import re
 import threading
+from collections.abc import Generator
+from typing import Any
 
 import lxml.etree
 import pandas
 import tqdm
 
-from .utils import PathType
+from .utils import PathType, TqdmType
 from .xml import iter_extract_elems
 
 locale_lock = threading.Lock()
 
 
 @contextlib.contextmanager
-def setlocale(name: str):
+def setlocale(name: str) -> Generator[str]:
     """
     Context manager to temporarily set locale for datetime.datetime.strptime
     https://stackoverflow.com/a/24070673/4651668
@@ -38,7 +40,8 @@ def parse_date_text(text: str) -> datetime.date:
     The time on the date is discarded. A `datetime.date` object is returned
     """
     with setlocale("C"):
-        return datetime.datetime.strptime(text, "%Y/%m/%d %H:%M").date()
+        # the time and its unknown timezone are discarded
+        return datetime.datetime.strptime(text, "%Y/%m/%d %H:%M").date()  # noqa: DTZ007
 
 
 def parse_pubdate_text(text: str) -> datetime.date:
@@ -51,12 +54,14 @@ def parse_pubdate_text(text: str) -> datetime.date:
     See https://www.nlm.nih.gov/bsd/licensee/elements_article_source.html
     A `datetime.date` object is returned.
     """
-    return datetime.datetime.strptime(text, "%Y %b %d").date()
+    return datetime.datetime.strptime(text, "%Y %b %d").date()  # noqa: DTZ007
 
 
-def parse_esummary_history(docsum: lxml.etree._Element) -> dict:
+def parse_esummary_history(
+    docsum: lxml.etree._Element,
+) -> dict[str, datetime.date]:
     """
-    Docsum is an xml Element.
+    Extract the dates of an article's history from an `eSummaryResult/DocSum` element.
     """
     # Extract all historical dates
     date_pairs = []
@@ -66,7 +71,7 @@ def parse_esummary_history(docsum: lxml.etree._Element) -> dict:
         try:
             date_ = parse_date_text(item.text)
         except ValueError as e:
-            id_ = int(docsum.findtext("Id"))
+            id_ = docsum.findtext("Id")
             msg = f"article {id_}; name: {name}; date: {item.text}; error: {e}"
             logging.warning(msg)
             continue
@@ -77,41 +82,42 @@ def parse_esummary_history(docsum: lxml.etree._Element) -> dict:
         seen.add(date_pair)
         date_pairs.append(date_pair)
     date_pairs.sort(key=lambda x: x[0])
-    history = collections.OrderedDict()
+    history: dict[str, datetime.date] = collections.OrderedDict()
     for name, group in itertools.groupby(date_pairs, key=lambda x: x[0]):
-        for i, (name, date_) in enumerate(group):
+        for i, (_, date_) in enumerate(group):
             history[f"{name}_{i}"] = date_
     return history
 
 
-def parse_esummary_pubdates(docsum: lxml.etree._Element) -> dict:
+def parse_esummary_pubdates(
+    docsum: lxml.etree._Element,
+) -> dict[str, datetime.date]:
     """
     Parse PubDate and EPubDate. Infer first published date.
     """
-    pubdates = collections.OrderedDict()
+    pubdates: dict[str, datetime.date] = collections.OrderedDict()
     for key, name in ("pub", "PubDate"), ("epub", "EPubDate"):
         xpath = f"Item[@Name='{name}'][@Type='Date']"
-        text = docsum.findtext(xpath)
+        text = docsum.findtext(xpath, default="")
         try:
             pubdates[key] = parse_pubdate_text(text)
         except ValueError as e:
-            id_ = int(docsum.findtext("Id"))
+            id_ = docsum.findtext("Id")
             msg = f"article {id_}; name: {key}; date: {text}; error: {e}"
             logging.info(msg)
             continue
     dates = set(pubdates.values())
-    dates.discard(None)
     if dates:
         pubdates["published"] = min(dates)
     return pubdates
 
 
-def parse_esummary_article_info(elem: lxml.etree._Element) -> dict:
+def parse_esummary_article_info(elem: lxml.etree._Element) -> dict[str, Any]:
     """
     Extract general article information
     """
-    article = collections.OrderedDict()
-    article["pubmed_id"] = int(elem.findtext("Id"))
+    article: dict[str, Any] = collections.OrderedDict()
+    article["pubmed_id"] = int(elem.findtext("Id", default=""))
     article["journal_nlm_id"] = elem.findtext("Item[@Name='NlmUniqueID']")
     article["journal"] = elem.findtext("Item[@Name='Source']")
     article["title"] = elem.findtext("Item[@Name='Title']")
@@ -121,16 +127,16 @@ def parse_esummary_article_info(elem: lxml.etree._Element) -> dict:
         x.text for x in elem.findall("Item[@Name='PubTypeList']/Item[@Name='PubType']")
     )
     # get incoming citation count. https://github.com/dhimmel/pubmedpy/issues/2
-    pmc_cited_by_count = elem.findtext("Item[@Name='PmcRefCount']")
     try:
-        pmc_cited_by_count = int(pmc_cited_by_count)
-    except (TypeError, ValueError):
-        pmc_cited_by_count = None
-    article["pmc_cited_by_count"] = pmc_cited_by_count
+        article["pmc_cited_by_count"] = int(
+            elem.findtext("Item[@Name='PmcRefCount']", default="")
+        )
+    except ValueError:
+        article["pmc_cited_by_count"] = None
     return article
 
 
-def parse_esummary(elem: lxml.etree._Element) -> dict:
+def parse_esummary(elem: lxml.etree._Element) -> dict[str, Any]:
     """
     Extract pubmed, journal, and date information from an eSummaryResult/DocSum
     """
@@ -141,28 +147,29 @@ def parse_esummary(elem: lxml.etree._Element) -> dict:
 
 
 def extract_articles_from_esummaries(
-    path: PathType, n_articles: int | None = None, tqdm=tqdm.tqdm
-) -> list[dict]:
+    path: PathType, n_articles: int | None = None, tqdm: TqdmType = tqdm.tqdm
+) -> list[dict[str, Any]]:
     """
     Extract a list of articles (dictionaries with date information) from a
     an eSummaryResult XML file. Specify `n_articles` to enable a progress bar.
     """
-    if n_articles is not None:
-        progress_bar = tqdm(total=n_articles, unit="articles")
+    progress_bar = (
+        tqdm(total=n_articles, unit="articles") if n_articles is not None else None
+    )
 
     articles = []
     for elem in iter_extract_elems(path, tag="DocSum"):
         article = parse_esummary(elem)
         articles.append(article)
-        if n_articles is not None:
+        if progress_bar is not None:
             progress_bar.update(1)
 
-    if n_articles is not None:
+    if progress_bar is not None:
         progress_bar.close()
     return articles
 
 
-def articles_to_dataframe(articles: list[dict]) -> pandas.DataFrame:
+def articles_to_dataframe(articles: list[dict[str, Any]]) -> pandas.DataFrame:
     """
     Convert a list of articles created by `extract_articles_from_esummaries`
     into a pandas.DataFrame.

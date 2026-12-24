@@ -1,16 +1,22 @@
 import collections
 import logging
 import time
-from typing import IO
+from collections.abc import Sequence
+from typing import IO, Any
 
 import lxml.etree
 import requests
 import tqdm
 
+from .utils import TqdmType
+
 
 def esearch_query(
-    payload: dict, retmax: int = 10000, sleep: float = 0.34, tqdm=tqdm.tqdm
-):
+    payload: dict[str, Any],
+    retmax: int = 9999,
+    sleep: float = 0.34,
+    tqdm: TqdmType | None = tqdm.tqdm,
+) -> list[str]:
     """
     Return identifiers using the ESearch E-utility.
 
@@ -27,7 +33,7 @@ def esearch_query(
     payload["rettype"] = "xml"
     payload["retmax"] = retmax
     payload["retstart"] = 0
-    ids = []
+    ids: list[str] = []
     count = 1
     progress_bar = None
     while payload["retstart"] < count:
@@ -38,29 +44,29 @@ def esearch_query(
         if count_text is None:
             raise RuntimeError(f"ESearch query failed: {tree.findtext('ERROR')}")
         count = int(count_text)
-        if tqdm and not progress_bar:
+        if tqdm and progress_bar is None:
             progress_bar = tqdm(total=count, unit="ids")
-        add_ids = [id_.text for id_ in tree.findall("IdList/Id")]
+        add_ids = [id_.text or "" for id_ in tree.findall("IdList/Id")]
         ids += add_ids
         payload["retstart"] += retmax
-        if tqdm:
+        if progress_bar is not None:
             progress_bar.update(len(add_ids))
         time.sleep(sleep)
-    if tqdm:
+    if progress_bar is not None:
         progress_bar.close()
     return ids
 
 
 def download_pubmed_ids(
-    ids: list,
-    write_file: IO,
+    ids: Sequence[str | int],
+    write_file: IO[str],
     endpoint: str = "esummary",
     retmax: int = 100,
     retmin: int = 20,
     sleep: float = 0.34,
     error_sleep: float = 10,
-    tqdm=tqdm.tqdm,
-):
+    tqdm: TqdmType = tqdm.tqdm,
+) -> None:
     """
     Submit an ESummary or EFetch query for PubMed records and write results as xml
     to write_file.
@@ -76,7 +82,7 @@ def download_pubmed_ids(
         raise ValueError("ids is empty")
     successive_errors = 0
     progress_bar = tqdm(total=n_total, unit="articles")
-    initialize_xml = True
+    root_tag = None
 
     # Set up queue
     idq = collections.deque()
@@ -113,10 +119,10 @@ def download_pubmed_ids(
             continue
 
         # Write XML to file
-        if initialize_xml:
-            initialize_xml = False
-            write_file.write(f"<{tree.tag}>\n")
-        for elem in tree.getchildren():
+        if root_tag is None:
+            root_tag = tree.tag
+            write_file.write(f"<{root_tag}>\n")
+        for elem in tree:
             xml_str = lxml.etree.tostring(elem, encoding="unicode")
             write_file.write(xml_str.rstrip() + "\n")
 
@@ -125,4 +131,4 @@ def download_pubmed_ids(
 
     progress_bar.close()
     # Write final line of XML
-    write_file.write(f"</{tree.tag}>\n")
+    write_file.write(f"</{root_tag}>\n")
