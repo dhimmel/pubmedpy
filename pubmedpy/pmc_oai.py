@@ -43,7 +43,8 @@ def get_sets_for_pmcid(pmcid: str | int) -> list[str]:
     record = sickler.GetRecord(
         identifier=f"oai:pubmedcentral.nih.gov:{pmcid}", metadataPrefix="pmc_fm"
     )
-    return record.header.setSpecs
+    set_specs: list[str] = record.header.setSpecs
+    return set_specs
 
 
 def download_frontmatter_set(

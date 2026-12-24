@@ -1,5 +1,6 @@
 import pathlib
 import types
+from typing import Any
 
 import pytest
 import requests
@@ -16,13 +17,17 @@ from pubmedpy.xml import yield_etrees_from_zip
 directory = pathlib.Path(__file__).parent
 
 
-def test_get_sets_for_pmcid():
+def test_get_sets_for_pmcid() -> None:
     set_specs = get_sets_for_pmcid("PMC2092437")
     assert "bmcbioi" in set_specs
     assert "pmc-open" in set_specs
 
 
-def test_download_frontmatter_set(tmp_path, monkeypatch, caplog):
+def test_download_frontmatter_set(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     """
     Records without an article are logged and skipped.
     Real sets are too large to download in a test, so list two records only.
@@ -41,17 +46,19 @@ def test_download_frontmatter_set(tmp_path, monkeypatch, caplog):
     assert len(extract_authors_from_article(tree.getroot())) > 0
 
 
-def get_frontmatter_etree(pmcid):
+def get_frontmatter_etree(pmcid: str) -> etree._Element:
     frontmatter_dir = directory.joinpath("data", "pmc-frontmatter")
     text = frontmatter_dir.joinpath(f"{pmcid}.xml").read_text(encoding="utf-8-sig")
     return etree.fromstring(text)
 
 
-def get_frontmatter_etree_via_api(pmcid):
+def get_frontmatter_etree_via_api(pmcid: str) -> etree._Element:
     url = f"https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:{pmcid[3:]}&metadataPrefix=pmc_fm"
     response = requests.get(url)
     tree = etree.fromstring(response.content)
-    return tree.find("{*}GetRecord/{*}record/{*}metadata/{*}article")
+    article = tree.find("{*}GetRecord/{*}record/{*}metadata/{*}article")
+    assert article is not None
+    return article
 
 
 pcmid_to_authors = {}
@@ -248,7 +255,9 @@ pcmid_to_authors["PMC5870622"] = [
         for pmcid, authors in pcmid_to_authors.items()
     ],
 )
-def test_extract_authors_from_article(pmcid, expected):
+def test_extract_authors_from_article(
+    pmcid: str, expected: list[dict[str, Any]]
+) -> None:
     """
     NOTE: PMC2373917 is an example of where affiliations are encoded in a non-semantic way.
     https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:2373917&metadataPrefix=pmc_fm
@@ -258,7 +267,7 @@ def test_extract_authors_from_article(pmcid, expected):
     assert authors == expected
 
 
-def test_extract_authors_from_article_PMC3003546():
+def test_extract_authors_from_article_PMC3003546() -> None:
     """
     Aff is a child of contrib-group rather than article-meta for PMC3003546
     https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:3003546&metadataPrefix=pmc_fm
@@ -269,7 +278,7 @@ def test_extract_authors_from_article_PMC3003546():
     assert "University of California San Diego" in authors[0]["affiliations"][0]
 
 
-def test_extract_authors_from_article_PMC4372613():
+def test_extract_authors_from_article_PMC4372613() -> None:
     """
     Affiliation name is under <aff><addr-line> for PMC4372613.
     https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:4372613&metadataPrefix=pmc_fm

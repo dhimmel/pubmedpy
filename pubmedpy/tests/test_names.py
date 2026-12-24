@@ -19,7 +19,7 @@ from pubmedpy.names import simplify_fore_name, simplify_last_name
         ("-Rafeel!", "Rafeel"),
     ],
 )
-def test_simplify_fore_name(fore_name, expected):
+def test_simplify_fore_name(fore_name: str | None, expected: str | None) -> None:
     assert simplify_fore_name(fore_name) == expected
 
 
@@ -34,7 +34,7 @@ def test_simplify_fore_name(fore_name, expected):
         ("-", None),
     ],
 )
-def test_simplify_fore_name_lower(fore_name, expected):
+def test_simplify_fore_name_lower(fore_name: str, expected: str | None) -> None:
     assert simplify_fore_name(fore_name, lower=True) == expected
 
 
@@ -48,5 +48,5 @@ def test_simplify_fore_name_lower(fore_name, expected):
         (None, None),
     ],
 )
-def test_simplify_last_name(last_name, expected):
+def test_simplify_last_name(last_name: str | None, expected: str | None) -> None:
     assert simplify_last_name(last_name) == expected
