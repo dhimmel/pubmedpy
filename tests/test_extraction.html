@@ -51,7 +51,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L32-L33" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L32-L33" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def read_expected_tsv(name: str) -&gt; str:
     return data_dir.joinpath(name).read_text(encoding=&#34;utf-8&#34;)</code></pre>
@@ -65,7 +65,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L56-L72" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L56-L72" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def stub_response(
     monkeypatch: pytest.MonkeyPatch, status_code: int, content: bytes
@@ -94,7 +94,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L104-L111" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L104-L111" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_download_efetch(tmp_path: pathlib.Path) -&gt; None:
     path = tmp_path.joinpath(&#34;efetch.xml&#34;)
@@ -114,7 +114,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L92-L101" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L92-L101" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_download_esummary(tmp_path: pathlib.Path) -&gt; None:
     path = tmp_path.joinpath(&#34;esummary.xml&#34;)
@@ -136,7 +136,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L114-L119" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L114-L119" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_download_pubmed_ids_empty(tmp_path: pathlib.Path) -&gt; None:
     with (
@@ -154,7 +154,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L40-L44" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L40-L44" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_esearch_query() -&gt; None:
     payload = {&#34;db&#34;: &#34;pubmed&#34;, &#34;term&#34;: &#34; OR &#34;.join(f&#34;{x}[uid]&#34; for x in pubmed_ids)}
@@ -171,7 +171,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L81-L89" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L81-L89" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_esearch_query_caps_retmax(monkeypatch: pytest.MonkeyPatch) -&gt; None:
     &#34;&#34;&#34;
@@ -192,7 +192,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L75-L78" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L75-L78" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_esearch_query_http_error(monkeypatch: pytest.MonkeyPatch) -&gt; None:
     stub_response(monkeypatch, 429, b&#39;{&#34;error&#34;:&#34;API rate limit exceeded&#34;}&#39;)
@@ -208,7 +208,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L47-L53" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L47-L53" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_esearch_query_too_many_results() -&gt; None:
     &#34;&#34;&#34;
@@ -227,7 +227,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L128-L132" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L128-L132" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_extract_from_efetch() -&gt; None:
     articles = [
@@ -244,7 +244,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L122-L125" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L122-L125" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_extract_from_esummary() -&gt; None:
     articles = extract_articles_from_esummaries(esummary_path, len(pubmed_ids))
@@ -260,7 +260,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L146-L153" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L146-L153" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_extract_publication_date_without_year() -&gt; None:
     article = lxml.etree.fromstring(
@@ -280,7 +280,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L156-L159" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L156-L159" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_iterparse_xml() -&gt; None:
     elems = iterparse_xml(esummary_path)
@@ -296,7 +296,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L135-L143" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L135-L143" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_parse_esummary_pubdates_missing() -&gt; None:
     docsum = lxml.etree.fromstring(
@@ -317,7 +317,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_extraction.py#L36-L37" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_extraction.py#L36-L37" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def to_tsv(df: pandas.DataFrame) -&gt; str:
     return df.to_csv(index=False, sep=&#34;\t&#34;, lineterminator=&#34;\n&#34;)</code></pre>

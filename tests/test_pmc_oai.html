@@ -51,7 +51,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_pmc_oai.py#L49-L52" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_pmc_oai.py#L49-L52" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def get_frontmatter_etree(pmcid: str) -&gt; etree._Element:
     frontmatter_dir = directory.joinpath(&#34;data&#34;, &#34;pmc-frontmatter&#34;)
@@ -67,7 +67,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_pmc_oai.py#L55-L61" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_pmc_oai.py#L55-L61" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def get_frontmatter_etree_via_api(pmcid: str) -&gt; etree._Element:
     url = f&#34;https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&amp;identifier=oai:pubmedcentral.nih.gov:{pmcid[3:]}&amp;metadataPrefix=pmc_fm&#34;
@@ -86,7 +86,7 @@ el.replaceWith(d);
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_pmc_oai.py#L26-L46" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_pmc_oai.py#L26-L46" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_download_frontmatter_set(
     tmp_path: pathlib.Path,
@@ -120,7 +120,7 @@ Real sets are too large to download in a test, so list two records only.</p></di
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_pmc_oai.py#L251-L267" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_pmc_oai.py#L251-L267" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">@pytest.mark.parametrize(
     (&#34;pmcid&#34;, &#34;expected&#34;),
@@ -150,7 +150,7 @@ def test_extract_authors_from_article(
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_pmc_oai.py#L270-L278" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_pmc_oai.py#L270-L278" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_extract_authors_from_article_PMC3003546() -&gt; None:
     &#34;&#34;&#34;
@@ -172,7 +172,7 @@ def test_extract_authors_from_article(
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_pmc_oai.py#L281-L289" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_pmc_oai.py#L281-L289" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_extract_authors_from_article_PMC4372613() -&gt; None:
     &#34;&#34;&#34;
@@ -194,7 +194,7 @@ def test_extract_authors_from_article(
 <details class="source">
 <summary>
 <span>Expand source code</span>
-<a href="https://github.com/dhimmel/pubmedpy/blob/a84c7906b3fc2ddd5b315ae3952b538740aec8fb/pubmedpy/tests/test_pmc_oai.py#L20-L23" class="git-link" target="_blank">Browse git</a>
+<a href="https://github.com/dhimmel/pubmedpy/blob/77ef1d28fa244af3bba0eb7ade773ecd598f3f47/pubmedpy/tests/test_pmc_oai.py#L20-L23" class="git-link" target="_blank">Browse git</a>
 </summary>
 <pre><code class="python">def test_get_sets_for_pmcid() -&gt; None:
     set_specs = get_sets_for_pmcid(&#34;PMC2092437&#34;)
