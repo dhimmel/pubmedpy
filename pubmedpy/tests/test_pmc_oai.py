@@ -1,18 +1,17 @@
 import pathlib
 import types
 
-from lxml import etree
-import requests
 import pytest
+import requests
+from lxml import etree
 
-from .. import pmc_oai
-from ..pmc_oai import (
+from pubmedpy import pmc_oai
+from pubmedpy.pmc_oai import (
     download_frontmatter_set,
     extract_authors_from_article,
     get_sets_for_pmcid,
 )
-from ..xml import yield_etrees_from_zip
-
+from pubmedpy.xml import yield_etrees_from_zip
 
 directory = pathlib.Path(__file__).parent
 
@@ -52,11 +51,10 @@ def get_frontmatter_etree_via_api(pmcid):
     url = f"https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:{pmcid[3:]}&metadataPrefix=pmc_fm"
     response = requests.get(url)
     tree = etree.fromstring(response.content)
-    article = tree.find("{*}GetRecord/{*}record/{*}metadata/{*}article")
-    return article
+    return tree.find("{*}GetRecord/{*}record/{*}metadata/{*}article")
 
 
-pcmid_to_authors = dict()
+pcmid_to_authors = {}
 pcmid_to_authors["PMC65048"] = [
     {
         "pmcid": "PMC65048",
@@ -244,7 +242,7 @@ pcmid_to_authors["PMC5870622"] = [
 
 
 @pytest.mark.parametrize(
-    ["pmcid", "expected"],
+    ("pmcid", "expected"),
     [
         pytest.param(pmcid, authors, id=pmcid)
         for pmcid, authors in pcmid_to_authors.items()
@@ -262,7 +260,7 @@ def test_extract_authors_from_article(pmcid, expected):
 
 def test_extract_authors_from_article_PMC3003546():
     """
-    aff is a child of contrib-group rather than article-meta for PMC3003546
+    Aff is a child of contrib-group rather than article-meta for PMC3003546
     https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:3003546&metadataPrefix=pmc_fm
     """
     pmcid = "PMC3003546"

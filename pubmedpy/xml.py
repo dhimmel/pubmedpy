@@ -1,14 +1,12 @@
-import contextlib
 import importlib
 import mimetypes
 import os
 import zipfile
-from typing import Iterable, Tuple
+from collections.abc import Iterable
 
 from lxml import etree
 
 from .utils import PathType
-
 
 _encoding_to_module = {
     "gzip": "gzip",
@@ -53,7 +51,7 @@ def iter_extract_elems(path: PathType, tag: str) -> Iterable[etree._Element]:
     root.clear()
 
 
-def yield_etrees_from_zip(path: PathType) -> Iterable[Tuple[str, etree.ElementTree]]:
+def yield_etrees_from_zip(path: PathType) -> Iterable[tuple[str, etree.ElementTree]]:
     """
     Read members of a zip file with an `.xml` extension.
     """

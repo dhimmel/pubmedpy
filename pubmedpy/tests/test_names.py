@@ -1,6 +1,6 @@
 import pytest
 
-from ..names import simplify_fore_name, simplify_last_name
+from pubmedpy.names import simplify_fore_name, simplify_last_name
 
 
 @pytest.mark.parametrize(

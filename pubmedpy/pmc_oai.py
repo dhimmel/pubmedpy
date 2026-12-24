@@ -18,7 +18,7 @@ namespaces = {
 }
 
 
-@functools.lru_cache()
+@functools.lru_cache
 def get_sickle():
     """
     Return a sickle OAI harvester for PMC
@@ -77,7 +77,7 @@ def _contrib_elem_is_corresp(contrib_elem):
 
 def _get_id_to_affiliation(article) -> dict:
     aff_elems = article.findall("{*}front/{*}article-meta//{*}aff")
-    id_to_affiliation = dict()
+    id_to_affiliation = {}
     for elem in aff_elems:
         affiliation = " ".join(elem.itertext())
         affiliation = " ".join(affiliation.split())  # standardize whitespace

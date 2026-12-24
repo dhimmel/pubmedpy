@@ -26,6 +26,7 @@ def simplify_fore_name(name, lower=False):
         if lower:
             word = word.lower()
         return word
+    return None
 
 
 def simplify_last_name(name, lower=False):
